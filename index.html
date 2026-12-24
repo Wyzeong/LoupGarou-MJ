@@ -166,6 +166,15 @@ body.accueil main{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
 .cv-svg{width:calc(var(--t)*.5);height:calc(var(--t)*.5);display:block}
 .cv-yeux{animation:cvYeux 2.2s 1.1s ease-in-out infinite}
 @keyframes cvYeux{0%,100%{opacity:1}45%{opacity:.55}50%{opacity:1}}
+.grp{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}.grp .add{width:100%;margin-top:0}
+.grp-c{display:inline-flex;align-items:center;gap:2px}.grp-x{min-height:36px;padding:4px 9px;font-size:.85rem;background:transparent}
+.plan{position:relative;width:min(100%,560px);aspect-ratio:1;margin:10px auto 4px;border-radius:50%;background:radial-gradient(circle,rgba(90,60,30,.35) 0 33%,transparent 34%)}
+.plan-table{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;color:var(--mut);font-size:1.6rem;line-height:1.1}.plan-table small{font-size:.75rem}
+.siege{position:absolute;transform:translate(-50%,-50%);background:var(--card2);border:1px solid #ffffff22;border-radius:14px;padding:7px 10px;min-width:64px;text-align:center;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;display:flex;flex-direction:column;align-items:center;line-height:1.2;font-size:.92rem;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.siege small{font-size:.8rem}.siege.mort{opacity:.45}.siege.drag{z-index:5;cursor:grabbing;border-color:var(--acc);box-shadow:0 0 18px var(--acc);opacity:1}
+.recit p{margin:.2rem 0 .8rem}.rc-phase{margin:10px 0 14px}.rc-titre{font-family:var(--fellsc);font-size:1.2rem;color:var(--acc);filter:brightness(1.5);margin-bottom:4px}
+.rc-l{display:flex;gap:10px;padding:3px 0;line-height:1.4}.rc-l span:first-child{width:1.5em;flex-shrink:0;text-align:center}
+@media (min-width:700px){.siege{font-size:1.05rem;padding:9px 14px}}
 </style>
 </head>
 <body>
@@ -251,6 +260,7 @@ const rn=r=>r?ROLES[r].ico+' '+ROLES[r].nom:'❓ Inconnu';
 const n1=()=>S.num===1&&!S.ready;
 const resteN1=r=>enJeu(r)-porteurs(r).filter(p=>!p.alive).length;
 function actif(r){if(S.pouvoirsPerdus&&!LOUPS.includes(r)&&r!=='flute')return false;if(n1())return resteN1(r)>0;return S.players.some(p=>p.alive&&p.role===r)}
+let RAP=localStorage.getItem('lgmj_rapide')==='1';const lng=()=>n1()&&!RAP;
 const LOUPS=['loup','ipdl','gml','loupblanc'];
 function isLoup(p){return LOUPS.includes(p.role)||!!p.infecte||!!p.sauvage||(p.role==='chienloup'&&p.chien==='loup')}
 function loupsVivants(){return vivants().filter(isLoup)}
@@ -288,7 +298,7 @@ function mortsNuit(){const m=[],n=S.nuit,add=id=>{if(id!=null&&!m.includes(id)&&
  if(S.rouille&&S.rouille.nuit===S.num)add(S.rouille.id);return m}
 function causeNuit(id){const n=S.nuit;if(id===n.victimeLB&&id!==n.poison)return 'loupblanc';if(S.rouille&&S.rouille.nuit===S.num&&S.rouille.id===id&&id!==n.victime&&id!==n.victime2&&id!==n.poison)return 'rouille';return id===n.poison&&id!==n.victime&&id!==n.victime2?'poison':'loups'}
 
-ST.n_ambiance={cond:()=>!S.ambDone&&!S.ready&&(S.cycle==='jour'?S.num===0:S.num===1),titre:()=>'Il était une fois Thiercelieux…',btn:'Le village s\'endort →',
+ST.n_ambiance={cond:()=>!RAP&&!S.ambDone&&!S.ready&&(S.cycle==='jour'?S.num===0:S.num===1),titre:()=>'Il était une fois Thiercelieux…',btn:'Le village s\'endort →',
  html:()=>`<div class="card tip">🕯️ Baisse la lumière si tu peux. Parle lentement, à voix basse, et marque bien les pauses (…).</div>`+
  dire("Bienvenue à Thiercelieux, un petit village perdu au creux de la forêt, loin de tout.<br><br>Depuis plusieurs nuits, d'étranges bruits troublent le sommeil des villageois : des grattements contre les volets… des pas lourds dans la boue… et, au loin, des hurlements qui glacent le sang.<br><br>Le vieux berger a été retrouvé un matin, à l'orée du bois… ou du moins, ce qu'il en restait. Puis ce fut le tour de la fille du meunier. Les traces autour de son corps ne ressemblaient à celles d'aucune bête connue.<br><br>Les anciens murmurent une vieille légende : certains d'entre nous, la nuit venue, ne seraient plus tout à fait humains.<br><br>Ce soir, la lune est pleine. Regardez bien vos voisins… car parmi vous, assis à cette table, se cachent des Loups-Garous.<br><br>Le jour, ils vous sourient. La nuit, ils chassent.<br><br>Votre seule chance de survie : les démasquer… avant qu'il ne soit trop tard."),next:()=>{S.ambDone=true}};
 
@@ -298,7 +308,7 @@ ST.n_intro={titre:()=>'La nuit tombe',btn:'Commencer la nuit',
 
 ST.n_voleur={cond:()=>n1()&&(S.comp.voleur||0)>0,titre:()=>'Le Voleur',btn:'Valider',
  html:()=>{const t=S.tmp;const opts=k=>ORDER.filter(x=>S.comp[x]>0).map(x=>`<option value="${x}" ${t[k]===x?'selected':''}>${rn(x)}</option>`).join('');
-  let h=dire("Voleur, réveille-toi. Toi qui vis de larcins et de mauvais coups, cette nuit le hasard t'offre une chance unique : au centre de la table reposent deux cartes oubliées. Tu peux échanger ta propre identité contre l'une d'elles… ou garder la tienne. Mais prends garde : si deux Loups-Garous t'attendent au centre, la malédiction est trop forte et tu devras en prendre un. Ton choix est définitif : tu deviendras ce que tu as volé.");
+  let h=dire(RAP?"Voleur, réveille-toi. Veux-tu échanger ta carte avec l'une des deux cartes du centre ?":"Voleur, réveille-toi. Toi qui vis de larcins et de mauvais coups, cette nuit le hasard t'offre une chance unique : au centre de la table reposent deux cartes oubliées. Tu peux échanger ta propre identité contre l'une d'elles… ou garder la tienne. Mais prends garde : si deux Loups-Garous t'attendent au centre, la malédiction est trop forte et tu devras en prendre un. Ton choix est définitif : tu deviendras ce que tu as volé.");
   h+=`<div class="card"><h3>1. Cartes du centre</h3><p class="tip">Regarde discrètement les 2 cartes du centre :</p><select onchange="setT('c1',this.value)"><option value="">Carte 1…</option>${opts('c1')}</select><select onchange="setT('c2',this.value)"><option value="">Carte 2…</option>${opts('c2')}</select></div>`;
   h+=`<div class="card"><h3>2. Qui est le Voleur ?</h3>${picker('vol')}<button class="chip ${t.vol===-1?'sel':''}" onclick="pk('vol',-1,false,1)">Personne (le Voleur est au centre)</button></div>`;
   if(t.vol!=null&&t.vol!==-1&&t.c1&&t.c2){h+=`<div class="card"><h3>3. Son choix</h3><div class="chips">`+[['garder','Garde sa carte'],['c1','Prend '+rn(t.c1)],['c2','Prend '+rn(t.c2)]].map(([v,l])=>`<button class="chip ${t.ch===v?'sel':''}" onclick="setT('ch','${v}')">${l}</button>`).join('')+'</div>'+(t.c1==='loup'&&t.c2==='loup'?'<p class="tip">⚠️ Deux Loups au centre : il est obligé d\'en prendre un.</p>':'')+'<p class="tip">S\'il échange, il prend la carte choisie et pose la sienne au centre.</p></div>'}
@@ -315,48 +325,48 @@ ST.n_voleur={cond:()=>n1()&&(S.comp.voleur||0)>0,titre:()=>'Le Voleur',btn:'Vali
 
 ST.n_reperage={cond:()=>n1()&&aReperer().length>0,titre:()=>'Repérage discret',btn:'Continuer',
  html:()=>`<p class="tip">Ces rôles ne se réveillent jamais la nuit. Pour savoir qui les a, demande-leur de lever le pouce, yeux fermés. <i>(Habitude courante de meneur, pas une règle officielle.)</i></p>`+
-  aReperer().map(r=>dire(REPERE[r])+`<div class="card"><h3>${rn(r)}</h3>${picker('rp_'+r,{exclude:pris()})}</div>`).join(''),
+  aReperer().map(r=>dire(RAP?`${ROLES[r].nom}, lève discrètement le pouce, sans ouvrir les yeux… Merci.`:REPERE[r])+`<div class="card"><h3>${rn(r)}</h3>${picker('rp_'+r,{exclude:pris()})}</div>`).join(''),
  next:()=>{const rs=aReperer(),ids=rs.map(r=>S.tmp['rp_'+r]);for(let i=0;i<rs.length;i++)if(ids[i]==null)return 'Indique qui est '+ROLES[rs[i]].nom+'.';
   if(new Set(ids).size!==ids.length)return 'Un même joueur ne peut pas avoir deux rôles.';rs.forEach((r,i)=>P(ids[i]).role=r)}};
 
 ST.n_cupidon={cond:()=>n1()&&enJeu('cupidon')>0,titre:()=>'Cupidon',btn:'Valider',
- html:()=>{const c=porteurs('cupidon')[0];return dire("Cupidon, réveille-toi. Petit ange malicieux, tu tiens entre tes mains l'arc de l'amour éternel. Cette nuit, tu vas décocher deux flèches et unir deux âmes pour toujours, pour le meilleur… et surtout pour le pire. Tu peux même te choisir toi-même. Désigne les deux joueurs qui tomberont amoureux.")+
+ html:()=>{const c=porteurs('cupidon')[0];return dire(RAP?"Cupidon, réveille-toi et désigne les deux amoureux.":"Cupidon, réveille-toi. Petit ange malicieux, tu tiens entre tes mains l'arc de l'amour éternel. Cette nuit, tu vas décocher deux flèches et unir deux âmes pour toujours, pour le meilleur… et surtout pour le pire. Tu peux même te choisir toi-même. Désigne les deux joueurs qui tomberont amoureux.")+
   (c?`<p class="tip">Cupidon : <b>${esc(c.nom)}</b></p>`:`<div class="card"><h3>Qui est Cupidon ?</h3>${picker('cup',{exclude:pris()})}</div>`)+
-  `<div class="card"><h3>Les 2 amoureux</h3><p class="tip">Cupidon peut se choisir lui-même.</p>${picker('am',{multi:true,max:2})}</div>`+dire("Ta mission est accomplie, Cupidon. Range ton arc, rendors-toi… et redeviens un simple habitant de Thiercelieux.")},
+  `<div class="card"><h3>Les 2 amoureux</h3><p class="tip">Cupidon peut se choisir lui-même.</p>${picker('am',{multi:true,max:2})}</div>`+dire(RAP?"Cupidon, rendors-toi.":"Ta mission est accomplie, Cupidon. Range ton arc, rendors-toi… et redeviens un simple habitant de Thiercelieux.")},
  next:()=>{const c=porteurs('cupidon')[0];if(!c&&S.tmp.cup==null)return 'Indique qui est Cupidon.';const a=S.tmp.am||[];if(a.length!==2)return 'Choisis exactement 2 amoureux.';
   if(!c)P(S.tmp.cup).role='cupidon';a.forEach(id=>P(id).lover=true);log(`Cupidon a uni ${P(a[0]).nom} et ${P(a[1]).nom}.`)}};
 
 ST.n_amoureux={cond:()=>n1()&&S.players.some(p=>p.lover),titre:()=>'Les Amoureux',btn:'Continuer',
  html:()=>{const a=S.players.filter(p=>p.lover);return dire("Je vais toucher la tête des deux amoureux…")+
   `<div class="card tip">👉 Fais le tour de la table et touche la tête de <b>${esc(a[0].nom)}</b> et de <b>${esc(a[1].nom)}</b>.</div>`+
-  dire("Amoureux, ouvrez les yeux et regardez-vous. La flèche de Cupidon vous a frappés en plein cœur : désormais, vos deux destins n'en font plus qu'un. Si l'un de vous venait à mourir, l'autre, le cœur brisé, le suivrait aussitôt dans la tombe. Jamais vous ne pourrez voter l'un contre l'autre. Et si l'un de vous est un Loup-Garou et l'autre un villageois… alors plus rien ne compte que votre amour : pour triompher, vous devrez être les deux derniers survivants du village. Gardez précieusement votre secret… et rendormez-vous.")}};
+  dire(RAP?"Amoureux, réveillez-vous et reconnaissez-vous. Si l'un meurt, l'autre le suit… Rendormez-vous.":"Amoureux, ouvrez les yeux et regardez-vous. La flèche de Cupidon vous a frappés en plein cœur : désormais, vos deux destins n'en font plus qu'un. Si l'un de vous venait à mourir, l'autre, le cœur brisé, le suivrait aussitôt dans la tombe. Jamais vous ne pourrez voter l'un contre l'autre. Et si l'un de vous est un Loup-Garou et l'autre un villageois… alors plus rien ne compte que votre amour : pour triompher, vous devrez être les deux derniers survivants du village. Gardez précieusement votre secret… et rendormez-vous.")}};
 
 ST.n_soeurs={cond:()=>n1()&&resteN1('soeur')>0,titre:()=>'Les Deux Sœurs',btn:'Valider',
- html:()=>{const k=resteN1('soeur');return dire("Deux Sœurs, réveillez-vous. Ouvrez les yeux et regardez-vous : le même sang coule dans vos veines. Quoi qu'il arrive, vous savez désormais que vous pouvez avoir une confiance absolue l'une en l'autre. Pendant les débats, vous serez des alliées précieuses… mais prenez garde à ne pas vous trahir.")+
+ html:()=>{const k=resteN1('soeur');return dire(RAP?"Deux Sœurs, réveillez-vous et reconnaissez-vous.":"Deux Sœurs, réveillez-vous. Ouvrez les yeux et regardez-vous : le même sang coule dans vos veines. Quoi qu'il arrive, vous savez désormais que vous pouvez avoir une confiance absolue l'une en l'autre. Pendant les débats, vous serez des alliées précieuses… mais prenez garde à ne pas vous trahir.")+
   `<div class="card"><h3>Qui sont les Sœurs ? (${k})</h3>${picker('so',{multi:true,max:k,exclude:pris().filter(id=>P(id).role!=='soeur')})}</div>`+dire("Deux Sœurs, rendormez-vous.")},
  next:()=>{const a=S.tmp.so||[];if(a.length!==resteN1('soeur'))return 'Sélectionne les Sœurs.';a.forEach(id=>P(id).role='soeur')}};
 
 ST.n_juge={cond:()=>n1()&&resteN1('juge')>0&&!porteurs('juge').some(p=>p.alive),titre:()=>'Le Juge Bègue',btn:'Valider',
- html:()=>dire("Juge Bègue, réveille-toi. Tu es l'homme de loi du village… mais ta langue fourche souvent. Montre-moi maintenant un petit signe discret, que toi seul feras : te gratter l'oreille, croiser les bras… Une seule fois dans la partie, pendant un vote, fais-moi ce signe : aussitôt ce vote terminé, le village devra voter une seconde fois, sans débat.")+
+ html:()=>dire(RAP?"Juge Bègue, réveille-toi et montre-moi ton signe.":"Juge Bègue, réveille-toi. Tu es l'homme de loi du village… mais ta langue fourche souvent. Montre-moi maintenant un petit signe discret, que toi seul feras : te gratter l'oreille, croiser les bras… Une seule fois dans la partie, pendant un vote, fais-moi ce signe : aussitôt ce vote terminé, le village devra voter une seconde fois, sans débat.")+
   `<div class="card"><h3>Qui est le Juge ?</h3>${picker('ju',{exclude:pris()})}<p class="tip">Retiens bien son signe !</p></div>`+dire("Juge, j'ai bien vu ton signe. Rendors-toi."),
  next:()=>{if(S.tmp.ju==null)return 'Indique qui est le Juge.';P(S.tmp.ju).role='juge'}};
 
 ST.n_enfant={cond:()=>n1()&&resteN1('enfant')>0,titre:()=>"L'Enfant Sauvage",btn:'Valider',
- html:()=>{const e=porteurs('enfant').find(p=>p.alive),eid=e?e.id:S.tmp.en;return dire("Enfant Sauvage, réveille-toi. Abandonné tout petit au fond des bois, tu as grandi parmi les bêtes… jusqu'au jour où un habitant du village t'a recueilli. Il est devenu ton modèle. Désigne-le. Tant qu'il vivra, tu resteras fidèle au village. Mais si ton modèle venait à mourir… alors l'appel de la forêt serait le plus fort, et tu rejoindrais la meute.")+
+ html:()=>{const e=porteurs('enfant').find(p=>p.alive),eid=e?e.id:S.tmp.en;return dire(RAP?"Enfant Sauvage, réveille-toi et désigne ton modèle.":"Enfant Sauvage, réveille-toi. Abandonné tout petit au fond des bois, tu as grandi parmi les bêtes… jusqu'au jour où un habitant du village t'a recueilli. Il est devenu ton modèle. Désigne-le. Tant qu'il vivra, tu resteras fidèle au village. Mais si ton modèle venait à mourir… alors l'appel de la forêt serait le plus fort, et tu rejoindrais la meute.")+
   (e?`<p class="tip">Enfant Sauvage : <b>${esc(e.nom)}</b></p>`:`<div class="card"><h3>Qui est l'Enfant Sauvage ?</h3>${picker('en',{exclude:pris()})}</div>`)+
   `<div class="card"><h3>Son modèle</h3>${picker('mod',{exclude:eid!=null?[eid]:[]})}</div>`+dire("Enfant Sauvage, rendors-toi.")},
  next:()=>{const e=porteurs('enfant').find(p=>p.alive);if(!e&&S.tmp.en==null)return "Indique qui est l'Enfant Sauvage.";if(S.tmp.mod==null)return 'Indique son modèle.';
   if(!e)P(S.tmp.en).role='enfant';S.modele=S.tmp.mod;log(`L'Enfant Sauvage a choisi ${P(S.modele).nom} comme modèle.`)}};
 
 ST.n_chien={cond:()=>n1()&&resteN1('chienloup')>0,titre:()=>'Le Chien-Loup',btn:'Valider',
- html:()=>{const c=porteurs('chienloup').find(p=>p.alive);return dire("Chien-Loup, réveille-toi. Dans tes veines coulent deux sangs : celui du fidèle chien de berger… et celui du loup. Cette nuit, tu dois choisir ton camp, pour toute la partie. Montre-moi un doigt pour rester un brave chien du village… ou deux doigts pour rejoindre la meute.")+
+ html:()=>{const c=porteurs('chienloup').find(p=>p.alive);return dire(RAP?"Chien-Loup, réveille-toi. Un doigt pour le village, deux doigts pour la meute.":"Chien-Loup, réveille-toi. Dans tes veines coulent deux sangs : celui du fidèle chien de berger… et celui du loup. Cette nuit, tu dois choisir ton camp, pour toute la partie. Montre-moi un doigt pour rester un brave chien du village… ou deux doigts pour rejoindre la meute.")+
   (c?`<p class="tip">Chien-Loup : <b>${esc(c.nom)}</b></p>`:`<div class="card"><h3>Qui est le Chien-Loup ?</h3>${picker('cl',{exclude:pris()})}</div>`)+
   `<div class="card"><h3>Son choix</h3><div class="chips"><button class="chip ${S.tmp.ch==='village'?'sel':''}" onclick="setT('ch','village')">🏡 Le village</button><button class="chip ${S.tmp.ch==='loup'?'sel':''}" onclick="setT('ch','loup')">🐺 La meute</button></div>${S.tmp.ch==='loup'?'<p class="tip">Il se réveillera avec les Loups dès cette nuit.</p>':''}</div>`+dire("Chien-Loup, rendors-toi.")},
  next:()=>{const c=porteurs('chienloup').find(p=>p.alive);if(!c&&S.tmp.cl==null)return 'Indique qui est le Chien-Loup.';if(!S.tmp.ch)return 'Indique son choix.';
   const q=c||P(S.tmp.cl);q.role='chienloup';q.chien=S.tmp.ch;log(`Le Chien-Loup (${q.nom}) a choisi ${S.tmp.ch==='loup'?'la meute':'le village'}.`)}};
 
 ST.n_voyante={cond:()=>actif('voyante'),titre:()=>'La Voyante',btn:'Valider',
- html:()=>{const v=porteurs('voyante')[0],vid=v?v.id:S.tmp.voy;let h=dire(n1()?"Voyante, réveille-toi. Toi qui lis dans les âmes comme d'autres lisent dans les livres… Chaque nuit, ta boule de cristal te révélera la véritable nature d'un habitant du village. Désigne le joueur dont tu veux percer le secret.":"Voyante, réveille-toi. Ta boule de cristal s'éclaire à nouveau dans l'obscurité… Quel secret veux-tu percer cette nuit ?");
+ html:()=>{const v=porteurs('voyante')[0],vid=v?v.id:S.tmp.voy;let h=dire(lng()?"Voyante, réveille-toi. Toi qui lis dans les âmes comme d'autres lisent dans les livres… Chaque nuit, ta boule de cristal te révélera la véritable nature d'un habitant du village. Désigne le joueur dont tu veux percer le secret.":"Voyante, réveille-toi. Ta boule de cristal s'éclaire dans l'obscurité… Quel secret veux-tu percer cette nuit ?");
   h+=v?`<p class="tip">Voyante : <b>${esc(v.nom)}</b></p>`:`<div class="card"><h3>Qui est la Voyante ?</h3>${picker('voy',{exclude:pris()})}</div>`;
   h+=`<div class="card"><h3>Joueur désigné</h3>${picker('cible',{exclude:vid!=null?[vid]:[]})}`;
   if(S.tmp.cible!=null){const c=P(S.tmp.cible);h+=`<div class="reveal">👉 Va vers la Voyante et montre-lui l'écran : la carte de <b>${esc(c.nom)}</b> s'affiche en grand. Touche l'écran pour la cacher.<br><span class="tip">Pour toi : ${rn(c.role||'villageois')}${c.infecte?' (infecté, mais sa carte reste celle-ci)':''}</span></div><button class="btn" style="margin-top:12px" onclick="montrerCarte(${c.id})">🔮 Montrer la carte à la Voyante</button>`}
@@ -365,12 +375,12 @@ ST.n_voyante={cond:()=>actif('voyante'),titre:()=>'La Voyante',btn:'Valider',
   if(!v)P(S.tmp.voy).role='voyante';const c=P(S.tmp.cible);log(`La Voyante a regardé la carte de ${c.nom}${c.role?' ('+ROLES[c.role].nom+')':''}.`)}};
 
 ST.n_loupblanc={cond:()=>actif('loupblanc')&&S.num%2===0&&loupsVivants().some(p=>p.role!=='loupblanc'),titre:()=>'Le Loup-Garou Blanc',btn:'Valider',
- html:()=>{const lb=porteurs('loupblanc').find(p=>p.alive);return dire(S.lbDit?"Loup-Garou Blanc, réveille-toi. La nuit t'appartient à nouveau… Veux-tu dévorer l'un de tes frères ?":"Loup-Garou Blanc, réveille-toi. Ton pelage est blanc comme la neige, mais ton cœur est plus noir encore que celui de tes frères. Tu chasses avec la meute… et pourtant tu ne rêves que d'une chose : être le dernier survivant de Thiercelieux. Une nuit sur deux, tu peux, si tu le veux, dévorer l'un de tes propres frères loups. Désigne-le… ou secoue la tête.")+
+ html:()=>{const lb=porteurs('loupblanc').find(p=>p.alive);return dire(S.lbDit||RAP?"Loup-Garou Blanc, réveille-toi. La nuit t'appartient à nouveau… Veux-tu dévorer l'un de tes frères ?":"Loup-Garou Blanc, réveille-toi. Ton pelage est blanc comme la neige, mais ton cœur est plus noir encore que celui de tes frères. Tu chasses avec la meute… et pourtant tu ne rêves que d'une chose : être le dernier survivant de Thiercelieux. Une nuit sur deux, tu peux, si tu le veux, dévorer l'un de tes propres frères loups. Désigne-le… ou secoue la tête.")+
   `<div class="card"><h3>Loup dévoré par ${esc(lb.nom)}</h3>${picker('lbv',{list:loupsVivants().filter(p=>p.id!==lb.id)})}<button class="chip ${S.tmp.lbv===-1?'sel':''}" onclick="pk('lbv',-1,false,1)">Personne cette nuit</button></div>`+dire("Loup-Garou Blanc, rendors-toi.")},
  next:()=>{if(S.tmp.lbv==null)return 'Indique son choix.';S.lbDit=true;if(S.tmp.lbv!==-1){S.nuit.victimeLB=S.tmp.lbv;log(`Le Loup-Garou Blanc dévore ${P(S.tmp.lbv).nom}.`)}}};
 
 ST.n_renard={cond:()=>actif('renard')&&S.renardOK!==false,titre:()=>'Le Renard',btn:'Valider',
- html:()=>{const r=porteurs('renard').find(p=>p.alive),rid=r?r.id:S.tmp.re;let h=dire(n1()?"Renard, réveille-toi. Ton flair est ton plus grand talent. Chaque nuit, désigne un joueur : je te dirai si, parmi lui et ses deux voisins, se cache au moins un Loup-Garou. Mais si ton flair te trompe et qu'aucun loup ne s'y trouve… tu le perdras à jamais.":"Renard, réveille-toi. Où ton flair te mène-t-il cette nuit ?");
+ html:()=>{const r=porteurs('renard').find(p=>p.alive),rid=r?r.id:S.tmp.re;let h=dire(lng()?"Renard, réveille-toi. Ton flair est ton plus grand talent. Chaque nuit, désigne un joueur : je te dirai si, parmi lui et ses deux voisins, se cache au moins un Loup-Garou. Mais si ton flair te trompe et qu'aucun loup ne s'y trouve… tu le perdras à jamais.":"Renard, réveille-toi. Où ton flair te mène-t-il cette nuit ?");
   h+=r?`<p class="tip">Renard : <b>${esc(r.nom)}</b></p>`:`<div class="card"><h3>Qui est le Renard ?</h3>${picker('re',{exclude:pris()})}</div>`;
   h+=`<div class="card"><h3>Joueur désigné</h3>${picker('rc')}`;
   if(S.tmp.rc!=null){const g=[P(S.tmp.rc),...voisins(S.tmp.rc)],oui=g.some(isLoup);
@@ -380,7 +390,7 @@ ST.n_renard={cond:()=>actif('renard')&&S.renardOK!==false,titre:()=>'Le Renard',
   if(!r)P(S.tmp.re).role='renard';const g=[P(S.tmp.rc),...voisins(S.tmp.rc)];if(!g.some(isLoup)){S.renardOK=false;log('Le Renard a perdu son flair.')}else log(`Le Renard a flairé autour de ${P(S.tmp.rc).nom}.`)}};
 
 ST.n_salvateur={cond:()=>actif('salvateur'),titre:()=>'Le Salvateur',btn:'Valider',
- html:()=>{const v=porteurs('salvateur').find(p=>p.alive);let h=dire(n1()?"Salvateur, réveille-toi. Tu veilles sur le village, bouclier levé, quand tous les autres dorment. Chaque nuit, désigne un joueur que tu protégeras contre les Loups-Garous ; tu peux te choisir toi-même. Mais tu ne pourras jamais protéger la même personne deux nuits de suite.":"Salvateur, réveille-toi. Sur qui veilleras-tu cette nuit ?");
+ html:()=>{const v=porteurs('salvateur').find(p=>p.alive);let h=dire(lng()?"Salvateur, réveille-toi. Tu veilles sur le village, bouclier levé, quand tous les autres dorment. Chaque nuit, désigne un joueur que tu protégeras contre les Loups-Garous ; tu peux te choisir toi-même. Mais tu ne pourras jamais protéger la même personne deux nuits de suite.":"Salvateur, réveille-toi. Sur qui veilleras-tu cette nuit ?");
   h+=v?`<p class="tip">Salvateur : <b>${esc(v.nom)}</b></p>`:`<div class="card"><h3>Qui est le Salvateur ?</h3>${picker('sa',{exclude:pris()})}</div>`;
   h+=`<div class="card"><h3>Joueur protégé</h3>${picker('pr',{exclude:S.dernierProtege!=null?[S.dernierProtege]:[]})}${S.dernierProtege!=null&&P(S.dernierProtege).alive?`<p class="tip">Interdit cette nuit : ${nm(S.dernierProtege)} (protégé la nuit dernière).</p>`:''}</div>`;
   return h+dire("Salvateur, rendors-toi, ton bouclier à portée de main.")},
@@ -391,7 +401,7 @@ ST.n_loups={cond:()=>(loupsVivants().length>0&&vivants().some(p=>!isLoup(p)))||(
  html:()=>{const nb=resteN1('loup');if(n1()&&S.tmp.lp==null)S.tmp.lp=porteurs('loup').filter(p=>p.alive).map(p=>p.id);
   const autres=pris().filter(id=>P(id).role!=='loup');
   const loups=n1()?[...(S.tmp.lp||[]),S.tmp.ip,S.tmp.gm,S.tmp.lb,...loupsVivants().map(p=>p.id)].filter(x=>x!=null):loupsVivants().map(p=>p.id);
-  let h=dire(n1()?"Loups-Garous, réveillez-vous. Ouvrez les yeux et reconnaissez vos frères de meute. Le jour, vous êtes des villageois comme les autres ; mais la nuit, une faim terrible vous dévore. Chaque nuit, vous choisirez ensemble, en silence, une victime. Le jour venu, mentez, accusez, semez le doute… et ne vous faites jamais démasquer. Désignez votre proie.":"Loups-Garous, réveillez-vous. La lune vous appelle et la faim vous tenaille… Qui sera votre proie cette nuit ?");
+  let h=dire(lng()?"Loups-Garous, réveillez-vous. Ouvrez les yeux et reconnaissez vos frères de meute. Le jour, vous êtes des villageois comme les autres ; mais la nuit, une faim terrible vous dévore. Chaque nuit, vous choisirez ensemble, en silence, une victime. Le jour venu, mentez, accusez, semez le doute… et ne vous faites jamais démasquer. Désignez votre proie.":"Loups-Garous, réveillez-vous. La lune vous appelle et la faim vous tenaille… Qui sera votre proie cette nuit ?");
   if(n1()){if(nb>0)h+=`<div class="card"><h3>Qui sont les Loups-Garous ? (${nb})</h3>${picker('lp',{multi:true,max:nb,exclude:autres})}</div>`;
    if(resteN1('ipdl')>0&&!porteurs('ipdl').length)h+=`<div class="card"><h3>${rn('ipdl')}</h3>${picker('ip',{exclude:[...pris(),...(S.tmp.lp||[]),S.tmp.gm]})}</div>`;
    if(resteN1('gml')>0&&!porteurs('gml').length)h+=`<div class="card"><h3>${rn('gml')}</h3>${picker('gm',{exclude:[...pris(),...(S.tmp.lp||[]),S.tmp.ip,S.tmp.lb]})}</div>`;
@@ -414,18 +424,18 @@ ST.n_loups={cond:()=>(loupsVivants().length>0&&vivants().some(p=>!isLoup(p)))||(
   if(v==null)return 'Indique la victime des Loups.';S.nuit.victime=v;log(`Les Loups ont désigné ${P(v).nom}${pf&&S.tmp.pfs?' (Petite Fille surprise)':''}.`)}};
 
 ST.n_infect={cond:()=>actif('ipdl')&&!S.infectUsed&&S.nuit.victime!=null&&S.nuit.victime!==S.nuit.protege,titre:()=>"L'Infect Père des Loups",btn:'Valider',
- html:()=>dire(S.infectDit?"Infect Père des Loups, réveille-toi. Veux-tu transmettre ta malédiction à la victime ?":"Infect Père des Loups, réveille-toi. Toi, le tout premier loup de nos contrées, ta morsure ne tue pas toujours… elle peut aussi transmettre la malédiction. Une seule fois dans la partie, tu peux choisir d'infecter la victime : au lieu de mourir, elle deviendra l'une des vôtres, en gardant ses pouvoirs. Lève la main si tu veux l'infecter cette nuit.")+
+ html:()=>dire(S.infectDit||RAP?"Infect Père des Loups, réveille-toi. Veux-tu transmettre ta malédiction à la victime ?":"Infect Père des Loups, réveille-toi. Toi, le tout premier loup de nos contrées, ta morsure ne tue pas toujours… elle peut aussi transmettre la malédiction. Une seule fois dans la partie, tu peux choisir d'infecter la victime : au lieu de mourir, elle deviendra l'une des vôtres, en gardant ses pouvoirs. Lève la main si tu veux l'infecter cette nuit.")+
   `<div class="card"><h3>Victime : ${nm(S.nuit.victime)}</h3><div class="chips"><button class="chip ${S.tmp.inf===true?'sel':''}" onclick="setT('inf',true)">🩸 Il l'infecte</button><button class="chip ${S.tmp.inf===false?'sel':''}" onclick="setT('inf',false)">Non</button></div>${S.tmp.inf?`<p class="tip">${nm(S.nuit.victime)} ne mourra pas. Plus tard, quand tout le monde dort, touche-lui discrètement l'épaule et chuchote-lui qu'il a été infecté : dès la prochaine nuit, il se réveillera avec la meute.</p>`:''}</div>`+dire("Infect Père des Loups, rendors-toi."),
  next:()=>{if(S.tmp.inf==null)return 'Indique sa décision.';S.infectDit=true;if(S.tmp.inf){const v=P(S.nuit.victime);v.infecte=true;S.infectUsed=true;S.nuit.infecte=v.id;S.nuit.victime=null;log(`L'Infect Père a infecté ${v.nom}.`)}}};
 
 const candGML=()=>vivants().filter(p=>!isLoup(p)&&p.id!==S.nuit.victime&&p.id!==S.nuit.infecte);
 ST.n_gml={cond:()=>actif('gml')&&!S.players.some(p=>!p.alive&&isLoup(p))&&candGML().length>0,titre:()=>'Le Grand Méchant Loup',btn:'Valider',
- html:()=>dire(S.gmlDit?"Grand Méchant Loup, réveille-toi. Ta faim n'est pas encore rassasiée… Qui sera ta seconde proie ?":"Grand Méchant Loup, réveille-toi. Ta faim n'est jamais rassasiée… Tant qu'aucun loup de ta meute n'est tombé, tu peux dévorer une seconde victime chaque nuit. Désigne-la.")+
+ html:()=>dire(S.gmlDit||RAP?"Grand Méchant Loup, réveille-toi. Ta faim n'est pas encore rassasiée… Qui sera ta seconde proie ?":"Grand Méchant Loup, réveille-toi. Ta faim n'est jamais rassasiée… Tant qu'aucun loup de ta meute n'est tombé, tu peux dévorer une seconde victime chaque nuit. Désigne-la.")+
   `<div class="card"><h3>Seconde victime</h3>${picker('v2',{exclude:[...loupsVivants().map(p=>p.id),S.nuit.victime,S.nuit.infecte].filter(x=>x!=null)})}</div>`+dire("Grand Méchant Loup, rendors-toi."),
  next:()=>{if(S.tmp.v2==null)return 'Indique la seconde victime.';S.gmlDit=true;S.nuit.victime2=S.tmp.v2;log(`Le Grand Méchant Loup a désigné ${P(S.tmp.v2).nom}.`)}};
 
 ST.n_sorciere={cond:()=>actif('sorciere')&&(S.witch.vie||S.witch.mort),titre:()=>'La Sorcière',btn:'Valider',
- html:()=>{const s=porteurs('sorciere')[0],V=[S.nuit.victime,S.nuit.victime2].filter(x=>x!=null),v=V[0],sid=s?s.id:S.tmp.sor;let h=dire(n1()?"Sorcière, réveille-toi. Dans ta chaumière au fond des bois, tu as préparé deux potions. L'une, d'un vert lumineux, peut arracher à la mort celui que les Loups ont attaqué. L'autre, noire comme la nuit, peut emporter n'importe quel habitant en un souffle. Chacune ne servira qu'une seule fois. Cette nuit, les Loups-Garous ont attaqué… cette personne.":"Sorcière, réveille-toi. Les Loups ont encore frappé cette nuit… Voici leur victime.");
+ html:()=>{const s=porteurs('sorciere')[0],V=[S.nuit.victime,S.nuit.victime2].filter(x=>x!=null),v=V[0],sid=s?s.id:S.tmp.sor;let h=dire(lng()?"Sorcière, réveille-toi. Dans ta chaumière au fond des bois, tu as préparé deux potions. L'une, d'un vert lumineux, peut arracher à la mort celui que les Loups ont attaqué. L'autre, noire comme la nuit, peut emporter n'importe quel habitant en un souffle. Chacune ne servira qu'une seule fois. Cette nuit, les Loups-Garous ont attaqué… cette personne.":"Sorcière, réveille-toi. Voici la victime des Loups-Garous cette nuit…");
   h+=s?`<p class="tip">Sorcière : <b>${esc(s.nom)}</b></p>`:`<div class="card"><h3>Qui est la Sorcière ?</h3>${picker('sor',{exclude:pris()})}</div>`;
   h+=`<div class="reveal">👉 Désigne-lui du doigt : <b>${V.length?V.map(nm).join(' et '):'personne'}</b></div><div class="card" style="margin-top:12px"><h3>Potion de vie 💚</h3>`;
   h+=S.witch.vie?dire("Veux-tu verser quelques gouttes de ta potion de vie sur ses lèvres, et l'arracher à la mort ?")+(V.length>1?picker('sv',{list:V.map(P)}):V.length?`<button class="chip ${S.tmp.sv===v?'sel':''}" onclick="pk('sv',${v},false,1)">Oui, elle la sauve</button>`:'<p class="tip">Pas de victime à sauver cette nuit.</p>'):'<p class="tip">Déjà utilisée.</p>';
@@ -440,7 +450,7 @@ ST.n_sorciere={cond:()=>actif('sorciere')&&(S.witch.vie||S.witch.mort),titre:()=
 
 const charmables=()=>vivants().filter(p=>!p.charme&&p.role!=='flute');
 ST.n_flute={cond:()=>actif('flute')&&charmables().length>0,titre:()=>'Le Joueur de Flûte',btn:'Valider',
- html:()=>{const f=porteurs('flute').find(p=>p.alive),fid=f?f.id:S.tmp.fl;let h=dire(n1()?"Joueur de Flûte, réveille-toi. Rejeté par les villageois comme par les loups, tu ne joues que pour toi. Chaque nuit, ta musique ensorcelante charmera deux joueurs de ton choix. Le jour où tous les survivants du village seront sous ton charme… tu auras gagné, seul contre tous. Désigne les deux joueurs que tu charmes cette nuit.":"Joueur de Flûte, réveille-toi. Quelle mélodie joueras-tu cette nuit ? Désigne deux nouveaux joueurs à charmer.");
+ html:()=>{const f=porteurs('flute').find(p=>p.alive),fid=f?f.id:S.tmp.fl;let h=dire(lng()?"Joueur de Flûte, réveille-toi. Rejeté par les villageois comme par les loups, tu ne joues que pour toi. Chaque nuit, ta musique ensorcelante charmera deux joueurs de ton choix. Le jour où tous les survivants du village seront sous ton charme… tu auras gagné, seul contre tous. Désigne les deux joueurs que tu charmes cette nuit.":"Joueur de Flûte, réveille-toi. Quelle mélodie joueras-tu cette nuit ? Désigne deux nouveaux joueurs à charmer.");
   h+=f?`<p class="tip">Joueur de Flûte : <b>${esc(f.nom)}</b></p>`:`<div class="card"><h3>Qui est le Joueur de Flûte ?</h3>${picker('fl',{exclude:pris()})}</div>`;
   const k=Math.min(2,charmables().filter(p=>p.id!==fid).length);
   h+=`<div class="card"><h3>Joueurs charmés (${k})</h3>${picker('chm',{multi:true,max:k,list:charmables().filter(p=>p.id!==fid)})}</div>`;
@@ -452,7 +462,7 @@ ST.n_flute={cond:()=>actif('flute')&&charmables().length>0,titre:()=>'Le Joueur 
 ST.n_charmes={cond:()=>S.players.some(p=>p.nouvCharme),titre:()=>'Les charmés',btn:'Continuer',
  html:()=>{const nv=S.players.filter(p=>p.nouvCharme),tous=vivants().filter(p=>p.charme);return dire("Je vais toucher la tête des joueurs que la flûte vient d'ensorceler…")+
   `<div class="card tip">👉 Touche la tête de <b>${nv.map(p=>esc(p.nom)).join('</b> et de <b>')}</b>.<br>Charmés en tout : ${tous.map(p=>esc(p.nom)).join(', ')}</div>`+
-  dire("Joueurs charmés, réveillez-vous et reconnaissez-vous. Une étrange mélodie résonne dans votre tête… vous êtes sous le charme du Joueur de Flûte. Charmés, rendormez-vous.")},
+  dire(RAP?"Joueurs charmés, réveillez-vous et reconnaissez-vous… puis rendormez-vous.":"Joueurs charmés, réveillez-vous et reconnaissez-vous. Une étrange mélodie résonne dans votre tête… vous êtes sous le charme du Joueur de Flûte. Charmés, rendormez-vous.")},
  next:()=>{S.players.forEach(p=>delete p.nouvCharme)}};
 
 ST.n_fin={titre:()=>'Fin de la nuit',btn:'☀️ Réveiller le village',
@@ -477,17 +487,17 @@ ST.d_ours={cond:()=>S.num>0&&!S.pouvoirsPerdus&&porteurs('montreur').some(p=>p.a
   return `<div class="card tip">Voisins de ${esc(m.nom)} : <b>${v.map(x=>esc(x.nom)).join(' et ')||'aucun'}</b></div>`+(g?dire("Le Montreur d'Ours sort promener son ours sur la place… quand soudain, la bête se fige, montre les crocs et pousse un terrible : « GRRRRR ! »"):`<div class="reveal">🤫 L'ours reste calme : ne dis rien et passe à la suite.</div>`)}};
 
 ST.d_election={cond:()=>S.capitaine&&S.num===1&&S.cap==null&&vivants().length>1,titre:()=>'Élection du Capitaine',btn:'Valider',
- html:()=>dire("Face à cette menace, le village a besoin d'un guide : un Capitaine. Celui ou celle qui sera élu portera l'insigne de Thiercelieux, et sa voix comptera double lors des votes. Mais si le Capitaine venait à mourir, il devrait, dans son dernier souffle, désigner lui-même son successeur. Qui veut se présenter ? Chaque candidat a quelques instants pour convaincre… puis nous voterons à main levée.")+
+ html:()=>dire(RAP?"Le village doit élire son Capitaine, dont la voix comptera double. Qui se présente ?":"Face à cette menace, le village a besoin d'un guide : un Capitaine. Celui ou celle qui sera élu portera l'insigne de Thiercelieux, et sa voix comptera double lors des votes. Mais si le Capitaine venait à mourir, il devrait, dans son dernier souffle, désigner lui-même son successeur. Qui veut se présenter ? Chaque candidat a quelques instants pour convaincre… puis nous voterons à main levée.")+
   `<div class="card"><h3>Capitaine élu</h3>${picker('cap')}<p class="tip">Remets-lui la carte ⭐ Capitaine. Son vote comptera double.</p></div>`,
  next:()=>{if(S.tmp.cap==null)return 'Indique le Capitaine élu.';S.cap=S.tmp.cap;log(`${P(S.cap).nom} est élu(e) Capitaine.`)}};
 
 ST.d_debat={titre:()=>'Le débat',btn:'Passer au vote',
- html:()=>dire(!S.debat1?"Le village se rassemble sur la place. Chacun scrute son voisin, guette un regard fuyant, une hésitation… Les Loups-Garous sont parmi vous : ils mentiront, ils accuseront, ils joueront les innocents. Parlez, soupçonnez, défendez-vous ! À la fin du débat, le village devra éliminer l'un des siens. Et souvenez-vous : les morts ne parlent plus.":"Le village se rassemble à nouveau sur la place, plus méfiant que jamais… Qui sont les Loups-Garous ? Débattez !")+htmlTimer()+
+ html:()=>dire(!S.debat1&&!RAP?"Le village se rassemble sur la place. Chacun scrute son voisin, guette un regard fuyant, une hésitation… Les Loups-Garous sont parmi vous : ils mentiront, ils accuseront, ils joueront les innocents. Parlez, soupçonnez, défendez-vous ! À la fin du débat, le village devra éliminer l'un des siens. Et souvenez-vous : les morts ne parlent plus.":"Le village se rassemble sur la place, chacun se méfie de son voisin… Qui sont les Loups-Garous ? Débattez !")+htmlTimer()+
   `<div class="card tip">• Reste neutre : ne laisse rien paraître de ce que tu sais.<br>• Les joueurs morts ne parlent plus et ne votent pas.<br>• Coupe le débat quand il tourne en rond.</div>`,
  next:()=>{clearInterval(T.iv);T.run=false;T.reste=T.dur;S.debat1=true}};
 
 ST.d_vote={titre:()=>'Le vote',btn:'Valider le vote',
- html:()=>{const v=S.tmp.votes||(S.tmp.votes={});let h=dire(!S.vote1?"L'heure du jugement a sonné. Dans un instant, chacun pointera du doigt celui ou celle qu'il soupçonne. La personne la plus désignée sera exécutée sur la place du village… Réfléchissez bien : si vous vous trompez, c'est un innocent qui mourra, et les Loups riront ce soir. À trois. Un… deux… trois !":"L'heure du jugement a sonné à nouveau. À trois, désignez celui ou celle que vous voulez éliminer. Un… deux… trois !");
+ html:()=>{const v=S.tmp.votes||(S.tmp.votes={});let h=dire(!S.vote1&&!RAP?"L'heure du jugement a sonné. Dans un instant, chacun pointera du doigt celui ou celle qu'il soupçonne. La personne la plus désignée sera exécutée sur la place du village… Réfléchissez bien : si vous vous trompez, c'est un innocent qui mourra, et les Loups riront ce soir. À trois. Un… deux… trois !":"L'heure du jugement a sonné. À trois, désignez celui ou celle que vous voulez éliminer. Un… deux… trois !");
   if(S.votants&&S.votants.num===S.num)h+=`<div class="reveal">🐐 Choix du Bouc Émissaire : seuls <b>${S.votants.ids.filter(id=>P(id).alive).map(nm).join(', ')}</b> peuvent voter aujourd'hui.</div>`;
   h+='<div class="card"><h3>Décompte (facultatif)</h3>'+vivants().map(p=>`<div class="row"><span class="grow">${esc(p.nom)}${S.cap===p.id?' ⭐':''}${p.idiotRevele?' <span class="tag">ne vote plus</span>':''}</span><button class="ib" onclick="vt(${p.id},-1)">−</button><b class="cnt">${v[p.id]||0}</b><button class="ib" onclick="vt(${p.id},1)">+</button></div>`).join('');
   if(S.cap!=null&&P(S.cap)&&P(S.cap).alive)h+=`<p class="tip">⭐ Le vote de ${nm(S.cap)} (Capitaine) compte double : ajoute 2 voix à sa cible.</p>`;
@@ -553,7 +563,7 @@ function confirmMort(){const q=S.queue[0],p=P(q.id),r=S.tmp.mr||p.role||'village
  if(r==='chasseur'&&!S.tmp.sd&&!S.pouvoirsPerdus&&S.tmp.tir==null&&vivants().some(x=>!S.queue.some(y=>y.id===x.id)))return toast('Le Chasseur doit désigner sa cible.');
  if(S.capitaine&&S.cap===p.id&&S.tmp.succ==null&&vivants().some(x=>!ex.includes(x.id)))return toast('Désigne le nouveau Capitaine.');
  if(r==='idiot'&&q.cause==='vote'&&!p.idiotRevele&&!S.pouvoirsPerdus){snap();p.role=r;p.idiotRevele=true;S.queue.shift();log(`${p.nom} est l'Idiot du village : gracié, il ne votera plus.`);S.tmp.mr=null;save();window.scrollTo(0,0);render();return}
- snap();p.role=r;p.alive=false;S.queue.shift();log(`${p.nom} meurt (${CAUSES[q.cause]}) : ${ROLES[r].nom}.`);
+ snap();p.role=r;p.alive=false;S.queue.shift();if(S.premierMortId==null)S.premierMortId=p.id;log(`${p.nom} meurt (${CAUSES[q.cause]}) : ${ROLES[r].nom}.`);
  const premiere=!S.premiere;S.premiere=true;
  if(premiere&&r==='ange'){S.phase='fin';S.winner='ange';S.queue=[];log("L'Ange est le premier mort : il gagne !");S.tmp={};save();window.scrollTo(0,0);render();return}
  if(r==='ancien'&&['vote','chasseur','poison','bouc'].includes(q.cause)&&!S.pouvoirsPerdus){S.pouvoirsPerdus=true;log("Le village a tué l'Ancien : les villageois perdent leurs pouvoirs.")}
@@ -608,6 +618,14 @@ function suggest(n){const c={};ORDER.forEach(r=>c[r]=0);c.loup=n<=6?1:n<=11?2:n<
   c[r]=need;slots-=need;
   if(r==='renard'||r==='montreur')info++;if(r==='ange'||r==='flute'||r==='loupblanc')solo++;if(r==='ipdl'||r==='gml'||r==='loupblanc'){fort++;c.loup--}if(r==='enfant'||r==='chienloup')chg++}
  const u=ORDER.reduce((a,r)=>a+c[r],0);c.villageois=Math.max(0,Math.min(13,n-u));return c}
+function groupes(){try{return JSON.parse(localStorage.getItem('lgmj_groupes'))||{}}catch(e){return {}}}
+let grpEdit=false;
+function htmlGroupes(){const G=groupes(),k=Object.keys(G);return `<div class="grp">${k.map(n=>`<span class="grp-c"><button class="chip" onclick="chargerGroupe('${esc(n).replace(/'/g,"\\'")}')">📋 ${esc(n)} <small>(${G[n].length})</small></button><button class="ib grp-x" onclick="supprGroupe('${esc(n).replace(/'/g,"\\'")}')">✕</button></span>`).join('')}
+ ${grpEdit?`<form class="add" onsubmit="saveGroupe(event)"><input id="gn" placeholder="Nom du groupe (ex. Famille Noël)" autocomplete="off"><button class="ib">💾</button></form>`:S.noms.length?`<button class="chip" onclick="grpEdit=true;render();setTimeout(()=>{const x=$('#gn');if(x)x.focus()},0)">💾 Enregistrer ce groupe</button>`:''}
+ <button class="chip" onclick="sheet('plan')">🪑 Plan de table</button></div>`}
+function saveGroupe(e){e.preventDefault();const n=$('#gn').value.trim();if(!n)return;const G=groupes();G[n]=S.noms.slice();try{localStorage.setItem('lgmj_groupes',JSON.stringify(G))}catch(x){}grpEdit=false;toast('Groupe « '+n+' » enregistré');render()}
+function chargerGroupe(n){const G=groupes();S.noms=G[n].slice();if(!S.compPerso)S.comp=suggest(S.noms.length);save();render();toast('Groupe « '+n+' » chargé')}
+function supprGroupe(n){const G=groupes();delete G[n];try{localStorage.setItem('lgmj_groupes',JSON.stringify(G))}catch(x){}render()}
 function addNom(e){e.preventDefault();const i=$('#nn'),v=i.value.trim();if(!v)return;S.noms.push(v);if(!S.compPerso)S.comp=suggest(S.noms.length);save();render();setTimeout(()=>{const x=$('#nn');if(x)x.focus()},0)}
 function rmNom(i){S.noms.splice(i,1);if(!S.compPerso)S.comp=suggest(S.noms.length);save();render()}
 function mvNom(i,d){const j=i+d;if(j<0||j>=S.noms.length)return;[S.noms[i],S.noms[j]]=[S.noms[j],S.noms[i]];save();render()}
@@ -623,7 +641,7 @@ function htmlSetup(){const n=S.noms.length;if(!S.comp)S.comp=suggest(n);
  if(extP())h+=`<div class="card"><h3>Étape</h3><div class="chips">${[1,2,3].map(e=>`<button class="chip ${S.etape===e?'sel':''}" onclick="setEtape(${e})">${e}. ${ETAPES[e][0]}</button>`).join('')}</div><p class="tip">${ETAPES[S.etape][1]}. Chaque étape garde les rôles des étapes précédentes.</p><button class="chip" style="margin-top:10px" onclick="sheet('explic')">📖 Explication détaillée des nouvelles cartes</button></div>`;
  h+='<div class="grille2">';
  h+=`<div class="card"><h3>Joueurs (${n})</h3><p class="tip">Entre-les dans l'ordre où ils sont assis, en tournant dans le sens des aiguilles d'une montre. Le meneur ne joue pas.</p>`+S.noms.map((x,i)=>`<div class="row"><span class="num">${i+1}</span><span class="grow">${esc(x)}</span><button class="ib" onclick="mvNom(${i},-1)">↑</button><button class="ib" onclick="rmNom(${i})">✕</button></div>`).join('')+
-  `<form class="add" onsubmit="addNom(event)"><input id="nn" placeholder="Prénom" autocomplete="off" enterkeyhint="done"><button class="ib">Ajouter</button></form></div>`;
+  `${htmlGroupes()}<form class="add" onsubmit="addNom(event)"><input id="nn" placeholder="Prénom" autocomplete="off" enterkeyhint="done"><button class="ib">Ajouter</button></form></div>`;
  h+=`<div class="card"><h3>Composition</h3><button class="chip" onclick="sugg()">🔀 Nouveau tirage pour ${n} joueurs</button><p class="tip">Les rôles tournent d'une partie à l'autre : ceux qui n'ont pas servi récemment passent en priorité.</p><div style="margin-top:8px"></div>`+
   ORDER.filter(r=>dispo(r)||S.comp[r]).map(r=>`<div class="row"><span class="grow" onclick="sheet('aide:${r}')">${rn(r)} <span class="q">ⓘ</span></span><button class="ib" onclick="cp('${r}',-1)">−</button><b class="cnt">${S.comp[r]||0}</b><button class="ib" onclick="cp('${r}',1)">+</button></div>`).join('')+
   `<label class="chk"><input type="checkbox" ${S.capitaine?'checked':''} onchange="S.capitaine=this.checked;save()"> ⭐ Élire un Capitaine (vote double)</label>`+
@@ -633,16 +651,28 @@ function htmlSetup(){const n=S.noms.length;if(!S.comp)S.comp=suggest(n);
  if(pb)h+=`<p class="tip" style="text-align:center">${pb}</p>`;
  return {h,ok:!pb}}
 function startPartie(){snap();S.players=S.noms.map((nom,i)=>({id:i,nom,role:null,alive:true,lover:false}));
- Object.assign(S,{phase:'distrib',out:[],cap:null,witch:{vie:true,mort:true},queue:[],log:[],ready:false,winner:null,tmp:{},modele:null,rouille:null,renardOK:true,infectUsed:false,infectDit:false,gmlDit:false,jugeUsed:false,juge2:null,servanteUsed:false,premiere:false,ambDone:false,debat1:false,vote1:false,dernierProtege:null,ancienBlesse:false,lbDit:false,pouvoirsPerdus:false,votants:null});save();window.scrollTo(0,0);render()}
+ Object.assign(S,{phase:'distrib',out:[],cap:null,witch:{vie:true,mort:true},queue:[],log:[],ready:false,winner:null,tmp:{},modele:null,rouille:null,renardOK:true,infectUsed:false,infectDit:false,gmlDit:false,jugeUsed:false,juge2:null,servanteUsed:false,premiere:false,premierMortId:null,enregistre:false,ambDone:false,debat1:false,vote1:false,dernierProtege:null,ancienBlesse:false,lbDit:false,pouvoirsPerdus:false,votants:null});save();window.scrollTo(0,0);render()}
 function htmlDistrib(){return `<h2>Distribution</h2><div class="card"><h3>1. Prépare le paquet</h3>${ORDER.filter(r=>S.comp[r]).map(r=>`<div class="row"><span class="grow">${rn(r)}</span><b>× ${S.comp[r]}</b></div>`).join('')}${S.capitaine?'<p class="tip">Garde la carte ⭐ Capitaine de côté : elle ira au joueur élu.</p>':''}</div>
  <div class="card tip"><h3>2. Distribue</h3>Mélange et donne une carte face cachée à chaque joueur.${S.comp.voleur?' Pose les <b>2 cartes restantes</b> face cachée au centre de la table (pour le Voleur).':''}
  <h3 style="margin-top:14px">3. Découverte</h3>Chacun regarde sa carte en secret, puis la repose face cachée devant lui.
  <h3 style="margin-top:14px">4. Rappelle les règles d'or</h3>On ne montre jamais sa carte. Un mort ne parle plus. La nuit, on garde les yeux fermés.${S.comp.villvill?'<br>🌾 Le Villageois-Villageois pose sa carte face visible : tout le monde sait qu\'il est innocent.':''}</div>`}
 function debut(){snap();noterUsage();S.phase='game';if(S.comp.ange){S.num=0;S.nuit={};startJour()}else startNuit(1);save();garderEcran();window.scrollTo(0,0);render()}
 function nouvelle(){const k={noms:S.noms,comp:null,compPerso:false,capitaine:S.capitaine,ext:S.ext,etape:S.etape};clearInterval(T.iv);S=Object.assign(fresh(),k);HIST=[];save();closeSheet();window.scrollTo(0,0);render()}
-function htmlFin(){const w=WIN[S.winner];return `<div class="card win"><div style="font-size:3.5rem">${w[0]}</div>${w[1]}</div>`+dire(w[2])+
+function gagnants(){const w=S.winner,ok=p=>{if(w==='village')return !isLoup(p)&&!['ange','flute'].includes(p.role);if(w==='loups')return isLoup(p)&&p.role!=='loupblanc';if(w==='amoureux')return !!p.lover;if(w==='ange')return p.role==='ange';if(w==='flute')return p.role==='flute';if(w==='loupblanc')return p.role==='loupblanc';return false};return S.players.filter(ok).map(p=>p.id)}
+function palmares(){try{return JSON.parse(localStorage.getItem('lgmj_palmares'))||{parties:[],joueurs:{}}}catch(e){return {parties:[],joueurs:{}}}}
+function enregistrerPartie(){if(S.enregistre)return;S.enregistre=true;const P2=palmares(),g=gagnants();
+ S.players.forEach(p=>{const j=P2.joueurs[p.nom]||(P2.joueurs[p.nom]={parties:0,victoires:0,loup:0,victLoup:0,premier:0,survie:0});
+  j.parties++;if(g.includes(p.id))j.victoires++;if(isLoup(p)){j.loup++;if(g.includes(p.id))j.victLoup++}if(S.premierMortId===p.id)j.premier++;if(p.alive)j.survie++});
+ P2.parties.unshift({d:new Date().toLocaleDateString('fr-FR'),w:S.winner,n:S.players.length,g:g.map(id=>P(id).nom)});P2.parties=P2.parties.slice(0,30);
+ try{localStorage.setItem('lgmj_palmares',JSON.stringify(P2))}catch(e){};save()}
+const ICL=[[/meurt|mort/,'☠️'],[/Loup-Garou Blanc/,'🤍'],[/Infect/,'🩸'],[/Grand Méchant/,'👹'],[/Loups|meute/,'🐺'],[/Voyante/,'🔮'],[/Sorcière/,'🧪'],[/Salvateur/,'🛡️'],[/Cupidon|amoureux/i,'💘'],[/Chasseur/,'🏹'],[/Capitaine/,'⭐'],[/vot/,'🗳️'],[/Renard/,'🦊'],[/Flûte|charm/,'🪈'],[/Enfant/,'🌿'],[/Chien/,'🐕'],[/Ancien/,'👴'],[/Idiot/,'🤪'],[/Bouc/,'🐐'],[/Servante/,'🧹'],[/Juge/,'⚖️'],[/Voleur/,'🃏'],[/épée/,'⚔️'],[/Ange/,'😇']];
+function recitFin(){const grp=[];S.log.filter(l=>!/^\(Correction\)/.test(l.t)&&!/^Fin de partie/.test(l.t)).forEach(l=>{let g=grp[grp.length-1];if(!g||g.c!==l.c)grp.push(g={c:l.c,t:[]});g.t.push(l.t)});
+ const camp=r=>LOUPS.includes(r)?'loups':['ange','flute'].includes(r)?'seul':'village';
+ const loups=S.players.filter(isLoup);
+ return `<div class="card recit"><h3>📖 Ce qui s'est vraiment passé</h3><p>Dans l'ombre se cachaient <b>${loups.map(p=>esc(p.nom)).join(', ')||'aucun loup'}</b>…</p>`+grp.map(g=>`<div class="rc-phase"><div class="rc-titre">${g.c||'Avant la partie'}</div>${g.t.map(t=>`<div class="rc-l"><span>${(ICL.find(x=>x[0].test(t))||[0,'•'])[1]}</span><span>${esc(t)}</span></div>`).join('')}</div>`).join('')+'</div>'}
+function htmlFin(){enregistrerPartie();const w=WIN[S.winner];return `<div class="card win"><div style="font-size:3.5rem">${w[0]}</div>${w[1]}</div>`+dire(w[2])+
  `<div class="card"><h3>Les rôles</h3>${S.players.map(p=>`<div class="row ${p.alive?'':'mort'}"><span class="grow"><b>${esc(p.nom)}</b> ${p.lover?'💘':''}${S.cap===p.id?'⭐':''}</span><span>${rn(p.role)}</span><span>${p.alive?'❤️':'☠️'}</span></div>`).join('')}</div>`+
- `<details><summary>📜 Journal de la partie</summary>${S.log.map(l=>`<p class="tip"><span class="tag">${l.c}</span> ${esc(l.t)}</p>`).join('')}</details>`}
+ recitFin()}
 
 /* ---------- rendu ---------- */
 let accueil=true;
@@ -654,9 +684,9 @@ function htmlAccueil(){const enCours=S.phase==='game'||S.phase==='distrib';
  const deja=splashVu;splashVu=true;
  return `<div class="splash${deja?' deja':''}"><div><div class="sp-kicker">Les nuits de</div><h1 class="sp-titre">Thiercelieux</h1><p class="sp-sous">${enCours?'Le carnet du meneur de jeu':THEMES[t].nom}</p></div>
  <div><p class="sp-cit">${THEMES[t].cit}</p><div class="sp-btns">${enCours?`<button class="btn" onclick="entre()">Reprendre la partie · ${ou}</button><button class="btn sec" onclick="nouvelle()">Nouvelle partie</button>`:
-  tuile('base','Classique','Toujours inclus',true,true)+tuile('perso','Personnages','Extension',extP())+tuile('nl','Nouvelle Lune','Extension',extN())+`<button class="btn" onclick="entrer()">Entrer dans le village</button>`}</div></div></div>`}
+  tuile('base','Classique','Toujours inclus',true,true)+tuile('perso','Personnages','Extension',extP())+tuile('nl','Nouvelle Lune','Extension',extN())+`<button class="btn" onclick="entrer()">Entrer dans le village</button><button class="btn sec" onclick="sheet('palmares')">🏆 Palmarès</button>`}</div></div></div>`}
 function render(){
- appliquerTheme();if(accueil){document.body.className='accueil th-'+theme();$('#top').innerHTML='';$('#app').innerHTML=htmlAccueil();return}
+ appliquerTheme();if(accueil){stopAmbiance();document.body.className='accueil th-'+theme();$('#top').innerHTML='';$('#app').innerHTML=htmlAccueil();return}
  if(S.phase==='game'&&!S.queue.length){const w=gagnant();if(w){S.phase='fin';S.winner=w;log('Fin de partie : '+WIN[w][1]);save()}}
  document.body.className=(S.phase==='game'?S.cycle:'nuit')+' th-'+theme();renderTop();
  let h='',btn=null,act='',dis=false;
@@ -667,23 +697,26 @@ function render(){
  else{while(S.idx<S.steps.length-1){const st=ST[S.steps[S.idx]];if(!st.cond||st.cond())break;S.idx++}
   const st=ST[S.steps[S.idx]];h=`<div class="etape"><div class="entete"><div class="phase">${lib()}</div><h2>${st.titre()}</h2></div>`+st.html()+'</div>';btn=st.btn||'Suivant';act='go()'}
  $('#app').innerHTML=h+(btn?`<div class="footer"><button class="btn" onclick="${act}" ${dis?'disabled':''}>${btn}</button></div>`:'');
+ sons();
 }
 function renderTop(){const g=S.phase==='game'||S.phase==='fin';
  $('#top').innerHTML=`<h1>${S.phase==='game'?lib():'🐺 '+THEMES[theme()].nom+(extP()?' · Étape '+S.etape:'')}</h1>`+
- (g?`<button class="ib" onclick="sheet('joueurs')" aria-label="Joueurs">👥</button><button class="ib" onclick="sheet('journal')" aria-label="Journal">📜</button>`:'')+
+ (g?`<button class="ib" onclick="sheet('plan')" aria-label="Plan de table">🪑</button><button class="ib" onclick="sheet('joueurs')" aria-label="Joueurs">👥</button><button class="ib" onclick="sheet('journal')" aria-label="Journal">📜</button>`:'')+
  (S.phase!=='setup'?`<button class="ib" onclick="undo()" aria-label="Annuler">↶</button>`:'')+`<button class="ib" onclick="sheet('menu')" aria-label="Menu">☰</button>`}
 
 function sheet(k){const s=$('#sheet');let h='';
  if(k==='joueurs'){h='<h2>Joueurs</h2><p class="tip">Vue réservée au meneur. Corrige ici un rôle ou un état en cas d\'erreur.</p>'+S.players.map(p=>`<div class="row ${p.alive?'':'mort'}"><span class="grow"><b>${esc(p.nom)}</b> ${p.lover?'💘':''}${S.cap===p.id?'⭐':''}${p.charme?' 🎶':''}${p.idiotRevele?' 🤪gracié':''}${p.infecte?' 🩸infecté':''}${p.sauvage?' 🌿loup':''}${p.chien?(p.chien==='loup'?' 🐺meute':' 🏡village'):''}${S.modele===p.id?' (modèle)':''}<select onchange="setRole(${p.id},this.value)"><option value="">❓ Inconnu</option>${ORDER.filter(r=>dispo(r)||S.comp[r]).map(r=>`<option value="${r}" ${p.role===r?'selected':''}>${rn(r)}</option>`).join('')}</select></span><button class="ib" onclick="togVie(${p.id})">${p.alive?'❤️':'☠️'}</button></div>`).join('')+
   `<p class="tip" style="margin-top:12px">🧪 Potions de la Sorcière : vie ${S.witch.vie?'✅':'❌'} · mort ${S.witch.mort?'✅':'❌'}</p>`+(S.out.length?`<p class="tip">🃏 Hors jeu (centre) : ${S.out.map(rn).join(', ')}</p>`:'')}
+ else if(k==='plan')h='<h2>Plan de table</h2>'+htmlPlan();
+ else if(k==='palmares')h=htmlPalmares();
  else if(k==='journal')h='<h2>Journal</h2>'+(S.log.length?S.log.slice().reverse().map(l=>`<div class="row"><span class="tag">${l.c}</span><span class="grow">${esc(l.t)}</span></div>`).join(''):'<p class="tip">Rien pour l\'instant.</p>');
  else if(k.startsWith('aide:')){const r=k.slice(5);h=`<h2>${rn(r)}</h2><p>${ROLES[r].long||ROLES[r].desc}</p>`}
  else if(k==='explic'){h='<h2>Les nouvelles cartes</h2><p class="tip">À lire aux joueurs avant la partie. Les cartes de cette partie sont marquées ✅.</p>'+(extN()?`<h3 style="margin-top:16px">Nouvelle Lune</h3>`+ORDER.filter(r=>ROLES[r].nl).map(r=>`<details ${S.comp&&S.comp[r]?'open':''}><summary>${S.comp&&S.comp[r]?'✅ ':''}${rn(r)} <span class="tag">${r==='flute'?'joue seul':'camp du village'}</span></summary><p style="line-height:1.55">${ROLES[r].long}</p></details>`).join(''):'')+`<h3 style="margin-top:16px">Rôle bonus</h3><details ${S.comp&&S.comp.loupblanc?'open':''}><summary>${S.comp&&S.comp.loupblanc?'✅ ':''}${rn('loupblanc')} <span class="tag">joue seul</span></summary><p style="line-height:1.55">${ROLES.loupblanc.long}</p></details>`+(extP()?[S.etape,...[1,2,3].filter(e=>e<S.etape)]:[]).map(e=>`<h3 style="margin-top:16px">Étape ${e} · ${ETAPES[e][0]}${e<S.etape?' (déjà vues)':''}</h3>`+ORDER.filter(r=>ROLES[r].et===e).map(r=>`<details ${e===S.etape||S.comp&&S.comp[r]?'open':''}><summary>${S.comp&&S.comp[r]?'✅ ':''}${rn(r)} <span class="tag">${LOUPS.includes(r)?'camp des loups':r==='enfant'||r==='chienloup'?'camp variable':r==='ange'?'joue seul':'camp du village'}</span></summary><p style="line-height:1.55">${ROLES[r].long}</p></details>`).join('')).join('')}
- else h=`<h2>Menu</h2><label class="chk"><input type="checkbox" ${recit?'checked':''} onchange="recit=this.checked;localStorage.setItem('lgmj_recit',recit?'1':'0')"> 🩸 Récits de mort détaillés : on entend si la victime a été dévorée ou empoisonnée (plus immersif, mais donne un indice au village)</label><h3 style="margin-top:18px">Aide-mémoire des rôles</h3>`+
+ else h=`<h2>Menu</h2><label class="chk"><input type="checkbox" ${recit?'checked':''} onchange="recit=this.checked;localStorage.setItem('lgmj_recit',recit?'1':'0')"> 🩸 Récits de mort détaillés : on entend si la victime a été dévorée ou empoisonnée (plus immersif, mais donne un indice au village)</label><label class="chk"><input type="checkbox" ${son?'checked':''} onchange="son=this.checked;localStorage.setItem('lgmj_son',son?'1':'0');if(!son)stopAmbiance()"> 🔊 Sons d'ambiance (hurlement, coq, cloche, vent la nuit)</label><label class="chk"><input type="checkbox" ${RAP?'checked':''} onchange="RAP=this.checked;localStorage.setItem('lgmj_rapide',RAP?'1':'0');render()"> ⚡ Mode rapide : textes « À dire » courts, pour les joueurs qui connaissent déjà les rôles</label><button class="chip" style="margin-top:14px" onclick="sheet('palmares')">🏆 Palmarès</button><h3 style="margin-top:18px">Aide-mémoire des rôles</h3>`+
   ORDER.filter(r=>dispo(r)||(S.comp&&S.comp[r])).map(r=>`<details><summary>${rn(r)}</summary><p class="tip">${ROLES[r].long||ROLES[r].desc}</p></details>`).join('')+`<details><summary>⭐ Capitaine</summary><p class="tip">${CAP}</p></details><details><summary>🏆 Victoire</summary><p class="tip">${VICT}</p></details>`+
   `<details><summary>🌙 Ordre d'appel de la nuit</summary><p class="tip">1ʳᵉ nuit seulement : Voleur → Cupidon → Amoureux → Sœurs → Juge → Enfant Sauvage → Chien-Loup.<br>Chaque nuit : Salvateur → Loups-Garous → Infect Père → Grand Méchant Loup → Loup Blanc (une nuit sur deux) → Renard → Sorcière → Joueur de Flûte → charmés → Voyante.<br>Chaque matin : annonce des morts → ours du Montreur.</p></details>`+
   (S.phase!=='setup'?`<button class="btn sec" style="margin-top:16px" onclick="abandon(this)">🔁 Abandonner / nouvelle partie</button>`:'');
- s.innerHTML=`<div class="panel"><button class="ib close" onclick="closeSheet()">✕</button>${h}</div>`;s.classList.remove('hidden');s.dataset.k=k}
+ s.innerHTML=`<div class="panel"><button class="ib close" onclick="closeSheet()">✕</button>${h}</div>`;s.classList.remove('hidden');s.dataset.k=k;if(k==='plan')initPlan()}
 function abandon(b){if(b.dataset.ok){nouvelle();return}b.dataset.ok=1;b.textContent='⚠️ Touche encore pour confirmer l\'abandon';b.style.background='var(--red)';b.style.color='#111'}
 function teteLoup(blanc){const f=blanc?'#dfe6f0':'#0d0102',l=blanc?'#7d8aa0':'#7a0010';
  return `<svg class="cv-svg" viewBox="0 0 200 200" aria-hidden="true"><defs><filter id="yeuxL" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
@@ -698,6 +731,52 @@ function montrerCarte(id){const c=P(id),r=c.role||'villageois',o=document.create
  o.id='carteV';o.className='cv-'+st;
  o.innerHTML=`<div class="cv-joueur">${esc(c.nom)} est…</div><div class="cv-scene"><div class="cv-inner"><div class="cv-face cv-dos"><span>☾</span></div><div class="cv-face cv-front"><div class="cv-ico">${st==='loup'||st==='blanc'?teteLoup(st==='blanc'):ROLES[r].ico}</div><div class="cv-role">${ROLES[r].nom}</div><div class="cv-mot">${mot}</div></div></div></div><p class="cv-aide">Touche l'écran pour cacher</p>`;
  o.onclick=()=>o.remove();document.body.appendChild(o);if(st==='loup'&&navigator.vibrate)try{navigator.vibrate([90,60,180])}catch(e){}}
+function htmlPlan(){const jeu=S.phase!=='setup',L=jeu?S.players:S.noms.map((nom,i)=>({id:i,nom,alive:true})),n=L.length;
+ if(n<2)return '<p class="tip">Ajoute au moins deux joueurs.</p>';
+ return `<p class="tip">Les joueurs sont placés dans le sens des aiguilles d'une montre. Fais glisser un prénom vers la place où la personne est assise.</p><div class="plan" data-n="${n}"><div class="plan-table">🕯️<br><small>Meneur</small></div>`+
+ L.map((p,i)=>{const a=i/n*2*Math.PI-Math.PI/2,x=50+40*Math.cos(a),y=50+40*Math.sin(a);
+  const m=jeu?`${p.lover?'💘':''}${S.cap===p.id?'⭐':''}${p.charme?'🎶':''}${p.idiotRevele?'🤪':''}`:'';
+  return `<div class="siege ${p.alive?'':'mort'}" data-i="${i}" style="left:${x}%;top:${y}%"><b>${esc(p.nom)}</b>${jeu&&p.role?`<small>${ROLES[p.role].ico}${p.alive?'':' ☠️'}</small>`:''}${m?`<small>${m}</small>`:''}</div>`}).join('')+'</div>'}
+function deplacer(f,t){if(f===t)return;const A=S.phase!=='setup'?S.players:S.noms;const [x]=A.splice(f,1);A.splice(t,0,x);save();render();sheet('plan')}
+function initPlan(){const pl=document.querySelector('.plan');if(!pl)return;const n=+pl.dataset.n;
+ pl.querySelectorAll('.siege').forEach(el=>{el.onpointerdown=e=>{e.preventDefault();const r=pl.getBoundingClientRect();try{el.setPointerCapture(e.pointerId)}catch(x){}el.classList.add('drag');
+  el.onpointermove=ev=>{el.style.left=(ev.clientX-r.left)+'px';el.style.top=(ev.clientY-r.top)+'px'};
+  el.onpointerup=el.onpointercancel=ev=>{el.onpointermove=null;el.onpointerup=null;el.onpointercancel=null;el.classList.remove('drag');
+   let a=Math.atan2(ev.clientY-r.top-r.height/2,ev.clientX-r.left-r.width/2)+Math.PI/2;if(a<0)a+=2*Math.PI;deplacer(+el.dataset.i,Math.round(a/(2*Math.PI)*n)%n)}}})}
+function htmlPalmares(){const P2=palmares(),J=Object.entries(P2.joueurs);if(!P2.parties.length)return '<h2>Palmarès</h2><p class="tip">Aucune partie terminée pour l\'instant.</p>';
+ const top=(k,min=1)=>{const t=J.filter(x=>x[1][k]>=min).sort((a,b)=>b[1][k]-a[1][k]);return t.length?`${esc(t[0][0])} (${t[0][1][k]})`:'—'};
+ const W={village:'🏡 Village',loups:'🐺 Loups',amoureux:'💘 Amoureux',ange:'😇 Ange',flute:'🪈 Flûte',loupblanc:'🤍 Loup Blanc',personne:'💀 Personne'};
+ return `<h2>Palmarès</h2><div class="card"><h3>Les titres</h3><div class="row"><span class="grow">🏆 Le champion</span><b>${top('victoires')}</b></div><div class="row"><span class="grow">🐺 Le plus redoutable des loups</span><b>${top('victLoup')}</b></div><div class="row"><span class="grow">🛡️ L'increvable</span><b>${top('survie')}</b></div><div class="row"><span class="grow">💀 Toujours le premier à tomber</span><b>${top('premier')}</b></div><div class="row"><span class="grow">🎭 Loup le plus souvent</span><b>${top('loup')}</b></div></div>
+ <div class="card"><h3>Classement</h3>${J.sort((a,b)=>b[1].victoires-a[1].victoires||a[1].parties-b[1].parties).map(([n,j],i)=>`<div class="row"><span class="num">${i+1}</span><span class="grow">${esc(n)}</span><span class="tip">${j.victoires} victoire${j.victoires>1?'s':''} / ${j.parties} partie${j.parties>1?'s':''}</span></div>`).join('')}</div>
+ <div class="card"><h3>Dernières parties</h3>${P2.parties.map(x=>`<div class="row"><span class="tag">${x.d}</span><span class="grow">${W[x.w]||x.w} · ${x.n} joueurs</span></div>`).join('')}</div>
+ <button class="btn sec" onclick="effPalm(this)">Effacer le palmarès</button>`}
+function effPalm(b){if(b.dataset.ok){localStorage.removeItem('lgmj_palmares');sheet('palmares');return}b.dataset.ok=1;b.textContent='⚠️ Touche encore pour tout effacer'}
+let AC=null,son=localStorage.getItem('lgmj_son')!=='0',AMB=null,dernierSon='';
+function ac(){if(!son)return null;if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(AC.state==='suspended')AC.resume();return AC}
+function reverb(c){if(c._rv)return c._rv;const len=c.sampleRate*2.8|0,b=c.createBuffer(2,len,c.sampleRate);for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)}const v=c.createConvolver();v.buffer=b;const w=c.createGain();w.gain.value=.45;v.connect(w);w.connect(c.destination);c._rv=v;return v}
+function sortie(c,vol){const g=c.createGain();g.gain.value=vol;g.connect(c.destination);g.connect(reverb(c));return g}
+function hurlement(){const c=ac();if(!c)return;const t=c.currentTime+.05,out=sortie(c,.22);
+ [[1,.6],[2.01,.12],[3.02,.05]].forEach(([m,v])=>{const o=c.createOscillator(),g=c.createGain(),l=c.createOscillator(),lg=c.createGain(),f=c.createBiquadFilter();o.type='triangle';
+  o.frequency.setValueAtTime(300*m,t);o.frequency.linearRampToValueAtTime(540*m,t+.7);o.frequency.linearRampToValueAtTime(575*m,t+1.9);o.frequency.linearRampToValueAtTime(400*m,t+3.1);
+  l.frequency.value=5.5;lg.gain.value=7*m;l.connect(lg);lg.connect(o.frequency);f.type='lowpass';f.frequency.value=2200;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.5);g.gain.setValueAtTime(v,t+2.4);g.gain.linearRampToValueAtTime(0,t+3.3);
+  o.connect(f);f.connect(g);g.connect(out);o.start(t);l.start(t);o.stop(t+3.4);l.stop(t+3.4)})}
+function coq(){const c=ac();if(!c)return;let t=c.currentTime+.05;const out=sortie(c,.16);
+ [[620,640,.11,.05],[700,720,.11,.05],[880,900,.14,.06],[1050,700,.7,0]].forEach(([a,b,d,pause])=>{const o=c.createOscillator(),g=c.createGain(),f=c.createBiquadFilter(),l=c.createOscillator(),lg=c.createGain();o.type='sawtooth';
+  o.frequency.setValueAtTime(a,t);o.frequency.linearRampToValueAtTime(b,t+d);l.frequency.value=38;lg.gain.value=22;l.connect(lg);lg.connect(o.frequency);
+  f.type='bandpass';f.frequency.value=1400;f.Q.value=1.6;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.7,t+.02);g.gain.setValueAtTime(.7,t+d-.03);g.gain.linearRampToValueAtTime(0,t+d);
+  o.connect(f);f.connect(g);g.connect(out);o.start(t);l.start(t);o.stop(t+d+.02);l.stop(t+d+.02);t+=d+pause})}
+function cloche(){const c=ac();if(!c)return;const out=sortie(c,.2);[0,1.1,2.2].forEach(dt=>{const t=c.currentTime+.05+dt;
+ [[1,.5],[2,.22],[2.4,.16],[3,.1],[4.2,.06]].forEach(([m,v])=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=196*m;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+2.6/Math.sqrt(m));o.connect(g);g.connect(out);o.start(t);o.stop(t+3)})})}
+function hibou(){const c=ac();if(!c||!AMB)return;const out=sortie(c,.05);[[0,.35],[.55,.18],[.8,.45]].forEach(([dt,d])=>{const t=c.currentTime+dt,o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(400,t);o.frequency.linearRampToValueAtTime(360,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.7,t+.05);g.gain.linearRampToValueAtTime(0,t+d);o.connect(g);g.connect(out);o.start(t);o.stop(t+d+.05)})}
+function startAmbiance(){const c=ac();if(!c||AMB)return;const len=c.sampleRate*4,b=c.createBuffer(1,len,c.sampleRate),d=b.getChannelData(0);let last=0;for(let i=0;i<len;i++){last=(last+.02*(Math.random()*2-1))/1.02;d[i]=last*3.5}
+ const src=c.createBufferSource();src.buffer=b;src.loop=true;const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=500;f.Q.value=.7;const l=c.createOscillator(),lg=c.createGain();l.frequency.value=.07;lg.gain.value=300;l.connect(lg);lg.connect(f.frequency);
+ const g=c.createGain();g.gain.setValueAtTime(0,c.currentTime);g.gain.linearRampToValueAtTime(.09,c.currentTime+3);src.connect(f);f.connect(g);g.connect(c.destination);src.start();l.start();
+ AMB={src,l,g,timer:null};const h=()=>{if(!AMB)return;hibou();AMB.timer=setTimeout(h,14000+Math.random()*16000)};AMB.timer=setTimeout(h,6000)}
+function stopAmbiance(){if(!AMB||!AC)return;const a=AMB;AMB=null;clearTimeout(a.timer);const t=AC.currentTime;a.g.gain.cancelScheduledValues(t);a.g.gain.setValueAtTime(a.g.gain.value,t);a.g.gain.linearRampToValueAtTime(0,t+1.5);setTimeout(()=>{try{a.src.stop();a.l.stop()}catch(e){}},1700)}
+function sons(){if(S.phase!=='game'){stopAmbiance();dernierSon='';return}if(S.queue.length)return;const k=S.steps[S.idx],key=S.cycle+S.num+k;if(key===dernierSon)return;dernierSon=key;if(!son)return;
+ if(S.cycle==='nuit'){if(k==='n_intro')hurlement();if(k!=='n_ambiance')startAmbiance()}
+ else{if(k==='d_reveil'||k==='d_ange'||k==='n_ambiance'){stopAmbiance();if(k!=='n_ambiance')coq()}else stopAmbiance();if(k==='d_vote'||k==='d_vote2')cloche()}}
 function closeSheet(){$('#sheet').classList.add('hidden')}
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 function setRole(id,r){snap();P(id).role=r||null;save();render();sheet('joueurs')}
