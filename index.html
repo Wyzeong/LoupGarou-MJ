@@ -138,13 +138,34 @@ body.accueil main{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
  .etape>.entete{grid-column:1/-1}
  .footer .btn{max-width:700px}
 }
-#carteV{position:fixed;inset:0;z-index:40;background:radial-gradient(circle at 50% 40%,#151b2c,#000 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;animation:cvIn .35s ease-out;cursor:pointer;padding:24px}
-.carteV{width:min(78vw,380px);aspect-ratio:1;border-radius:22px;border:2px solid #c9b98a;background:linear-gradient(160deg,#241b12,#0c0a08);box-shadow:0 0 60px rgba(201,185,138,.25),inset 0 0 40px rgba(0,0,0,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:18px}
-.cv-nom{font-family:var(--fell);font-style:italic;color:#bfb08a;font-size:clamp(1.1rem,5vw,1.6rem)}
-.cv-ico{font-size:clamp(5rem,28vw,9rem);line-height:1}
-.cv-role{font-family:var(--fellsc);color:#f1e7cf;font-size:clamp(1.8rem,8vw,3rem);line-height:1.05}
-.cv-aide{color:#7d8696;font-size:.9rem;margin:0}
-@keyframes cvIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+#carteV{--t:min(88vw,66vh);--a:#d9c48f;--fond:radial-gradient(circle at 50% 45%,#1c1710,#000 72%);--carte:linear-gradient(160deg,#2a2015,#0d0a07);--txt2:#f3e8cc;
+ position:fixed;inset:0;z-index:40;background:var(--fond);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;cursor:pointer;padding:16px;overflow:hidden;animation:cvFond .4s ease-out}
+#carteV.cv-loup{--a:#e0122b;--fond:radial-gradient(circle at 50% 45%,#3a0006,#0a0000 62%,#000);--carte:radial-gradient(circle at 50% 35%,#4d0009,#150002 70%);--txt2:#ff3347;animation:cvFond .4s ease-out,cvTremble .5s .55s 2}
+#carteV.cv-blanc{--a:#dfe9ff;--fond:radial-gradient(circle at 50% 45%,#16202f,#020409 70%);--carte:linear-gradient(160deg,#1e2838,#080b12);--txt2:#ffffff}
+#carteV.cv-ange{--a:#ffe9a8;--fond:radial-gradient(circle at 50% 40%,#3a3220,#07060a 70%);--carte:linear-gradient(160deg,#3b3322,#14110b);--txt2:#fff6d6}
+#carteV.cv-flute{--a:#b48cff;--fond:radial-gradient(circle at 50% 45%,#22143a,#05020a 70%);--carte:linear-gradient(160deg,#2a1945,#0c0716);--txt2:#e6d6ff}
+.cv-joueur{font-family:var(--fell);font-style:italic;color:var(--a);font-size:clamp(1.6rem,6vw,2.8rem);text-shadow:0 0 18px color-mix(in srgb,var(--a) 50%,transparent);opacity:.95}
+.cv-scene{width:var(--t);height:var(--t);perspective:1400px}
+.cv-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:cvFlip 1s .15s cubic-bezier(.3,.7,.2,1) both}
+.cv-face{position:absolute;inset:0;border-radius:calc(var(--t)*.07);backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.cv-dos{background:repeating-linear-gradient(45deg,#1b1610 0 12px,#120e0a 12px 24px);border:3px solid #6b5a3a;color:#8a7650;font-size:calc(var(--t)*.35)}
+.cv-front{transform:rotateY(180deg);background:var(--carte);border:4px solid var(--a);box-shadow:0 0 calc(var(--t)*.12) color-mix(in srgb,var(--a) 45%,transparent),inset 0 0 calc(var(--t)*.15) rgba(0,0,0,.7);padding:calc(var(--t)*.05);gap:calc(var(--t)*.02)}
+.cv-ico{font-size:calc(var(--t)*.42);line-height:1.05;filter:drop-shadow(0 0 calc(var(--t)*.04) color-mix(in srgb,var(--a) 70%,transparent))}
+.cv-role{font-family:var(--fellsc);color:var(--txt2);font-size:calc(var(--t)*.12);line-height:1;text-shadow:0 0 calc(var(--t)*.04) color-mix(in srgb,var(--a) 60%,transparent),0 3px 0 #000}
+.cv-mot{font-family:var(--fell);font-style:italic;color:var(--a);font-size:calc(var(--t)*.055);opacity:.9}
+.cv-aide{color:#8a8f99;font-size:.95rem;margin:0}
+#carteV.cv-loup .cv-front{animation:cvPouls 1.6s 1.2s ease-in-out infinite}
+#carteV.cv-loup::after{content:"";position:absolute;inset:0;background:#ff001e;mix-blend-mode:screen;opacity:0;pointer-events:none;animation:cvEclair 1.2s .9s ease-out}
+#carteV.cv-loup .cv-role{letter-spacing:.02em}
+@keyframes cvFond{from{opacity:0}to{opacity:1}}
+@keyframes cvFlip{from{transform:rotateY(0) scale(.85)}to{transform:rotateY(180deg) scale(1)}}
+@keyframes cvPouls{0%,100%{box-shadow:0 0 calc(var(--t)*.08) rgba(224,18,43,.45),inset 0 0 calc(var(--t)*.15) rgba(0,0,0,.7)}50%{box-shadow:0 0 calc(var(--t)*.22) rgba(255,20,40,.85),inset 0 0 calc(var(--t)*.15) rgba(0,0,0,.7)}}
+@keyframes cvEclair{0%{opacity:0}12%{opacity:.45}100%{opacity:0}}
+@keyframes cvTremble{0%,100%{transform:translate(0,0)}20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-4px,-2px)}80%{transform:translate(4px,3px)}}
+@media (prefers-reduced-motion:reduce){.cv-inner{animation:none;transform:rotateY(180deg)}#carteV,#carteV::after,#carteV .cv-front{animation:none!important}}
+.cv-svg{width:calc(var(--t)*.5);height:calc(var(--t)*.5);display:block}
+.cv-yeux{animation:cvYeux 2.2s 1.1s ease-in-out infinite}
+@keyframes cvYeux{0%,100%{opacity:1}45%{opacity:.55}50%{opacity:1}}
 </style>
 </head>
 <body>
@@ -664,9 +685,19 @@ function sheet(k){const s=$('#sheet');let h='';
   (S.phase!=='setup'?`<button class="btn sec" style="margin-top:16px" onclick="abandon(this)">🔁 Abandonner / nouvelle partie</button>`:'');
  s.innerHTML=`<div class="panel"><button class="ib close" onclick="closeSheet()">✕</button>${h}</div>`;s.classList.remove('hidden');s.dataset.k=k}
 function abandon(b){if(b.dataset.ok){nouvelle();return}b.dataset.ok=1;b.textContent='⚠️ Touche encore pour confirmer l\'abandon';b.style.background='var(--red)';b.style.color='#111'}
-function montrerCarte(id){const c=P(id),r=c.role||'villageois',o=document.createElement('div');o.id='carteV';
- o.innerHTML=`<div class="carteV"><div class="cv-nom">${esc(c.nom)}</div><div class="cv-ico">${ROLES[r].ico}</div><div class="cv-role">${ROLES[r].nom}</div></div><p class="cv-aide">Touche l'écran pour cacher</p>`;
- o.onclick=()=>o.remove();document.body.appendChild(o)}
+function teteLoup(blanc){const f=blanc?'#dfe6f0':'#0d0102',l=blanc?'#7d8aa0':'#7a0010';
+ return `<svg class="cv-svg" viewBox="0 0 200 200" aria-hidden="true"><defs><filter id="yeuxL" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+ <path d="M30 98 L40 8 L80 58 L100 52 L120 58 L160 8 L170 98 L180 112 L162 114 L168 128 L148 132 L126 152 L114 186 L100 196 L86 186 L74 152 L52 132 L32 128 L38 114 L20 112 Z" fill="${f}" stroke="${l}" stroke-width="3" stroke-linejoin="round"/>
+ <path d="M52 40 L58 70 L70 62 Z M148 40 L142 70 L130 62 Z" fill="${blanc?'#b9c3d4':'#2a0306'}"/>
+ <path d="M80 158 Q100 172 120 158" fill="none" stroke="#c4001a" stroke-width="3"/>
+ <path d="M86 160 L90 182 L95 163 Z M105 163 L110 182 L114 160 Z" fill="#f4efe6"/>
+ <g class="cv-yeux" filter="url(#yeuxL)"><path d="M58 92 L92 102 L64 108 Z" fill="#ff1a1a"/><path d="M142 92 L108 102 L136 108 Z" fill="#ff1a1a"/></g></svg>`}
+function montrerCarte(id){const c=P(id),r=c.role||'villageois',o=document.createElement('div');
+ const st=r==='loupblanc'?'blanc':LOUPS.includes(r)?'loup':r==='ange'?'ange':r==='flute'?'flute':'village';
+ const mot={loup:'Un Loup-Garou !',blanc:'Le Loup-Garou Blanc !',ange:'Un être céleste…',flute:'Un étranger…',village:'Un habitant du village'}[st];
+ o.id='carteV';o.className='cv-'+st;
+ o.innerHTML=`<div class="cv-joueur">${esc(c.nom)} est…</div><div class="cv-scene"><div class="cv-inner"><div class="cv-face cv-dos"><span>☾</span></div><div class="cv-face cv-front"><div class="cv-ico">${st==='loup'||st==='blanc'?teteLoup(st==='blanc'):ROLES[r].ico}</div><div class="cv-role">${ROLES[r].nom}</div><div class="cv-mot">${mot}</div></div></div></div><p class="cv-aide">Touche l'écran pour cacher</p>`;
+ o.onclick=()=>o.remove();document.body.appendChild(o);if(st==='loup'&&navigator.vibrate)try{navigator.vibrate([90,60,180])}catch(e){}}
 function closeSheet(){$('#sheet').classList.add('hidden')}
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 function setRole(id,r){snap();P(id).role=r||null;save();render();sheet('joueurs')}
